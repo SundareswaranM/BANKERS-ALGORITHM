@@ -1,0 +1,26 @@
+{
+  "name": "bankers-algorithm-simulator",
+  "version": "2.0.0",
+  "description": "Interactive Banker's Algorithm Simulator with Web UI",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "bankers-algorithm",
+    "deadlock-avoidance",
+    "operating-systems",
+    "simulator"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

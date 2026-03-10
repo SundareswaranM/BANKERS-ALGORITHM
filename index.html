@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banker's Algorithm Simulator - Advanced Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: #e2e8f0;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .dark-mode .glass-effect {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .dark-mode .card-hover:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+            border: 2px solid #e2e8f0;
+        }
+
+        .dark-mode .input-field {
+            border: 2px solid #4a5568;
+        }
+
+        .input-field:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .table-cell-hover {
+            transition: all 0.2s ease;
+        }
+
+        .table-cell-hover:hover {
+            background-color: rgba(102, 126, 234, 0.1);
+            transform: scale(1.05);
+        }
+
+        .safe-result {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            animation: slideInRight 0.5s ease;
+        }
+
+        .unsafe-result {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            animation: slideInRight 0.5s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .navbar-shadow {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -125px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .section-divider {
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            margin: 2rem 0;
+        }
+
+        .matrix-input-group {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .icon-box {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 24px;
+        }
+
+        .dark-mode .glass-effect {
+            color: #e2e8f0;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(240, 147, 251, 0.1));
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-left-color: #764ba2;
+            transform: translateX(5px);
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .process-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 8px 14px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .process-badge:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            border-left: 3px solid #667eea;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .step-indicator.deadlock {
+            border-left-color: #ef4444;
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .step-indicator:hover {
+            background: rgba(102, 126, 234, 0.1);
+            margin-left: 8px;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.2);
+            border-left: 3px solid #667eea;
+            padding: 12px 16px;
+            border-radius: 5px;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .highlight-safe {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 3px solid #10b981;
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+
+        .highlight-unsafe {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 3px solid #ef4444;
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .matrix-cell {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+            min-width: 50px;
+        }
+
+        .dark-mode .matrix-cell {
+            background: #1f2937;
+            border-color: #4a5568;
+            color: #a78bfa;
+        }
+
+        .matrix-cell:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="glass-effect navbar-shadow fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="icon-box bg-gradient-to-br from-purple-500 to-pink-500 text-white">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold gradient-text">Banker's Algorithm</h1>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">Deadlock Avoidance System</p>
+                </div>
+            </div>
+            
+            <ul class="hidden md:flex space-x-8 font-semibold">
+                <li><a href="#home" class="hover:text-purple-600 transition relative group">Home <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-purple-600 group-hover:w-full transition-all"></span></a></li>
+                <li><a href="#theory" class="hover:text-purple-600 transition relative group">Theory <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-purple-600 group-hover:w-full transition-all"></span></a></li>
+                <li><a href="#features" class="hover:text-purple-600 transition relative group">Features <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-purple-600 group-hover:w-full transition-all"></span></a></li>
+                <li><a href="#simulator" class="hover:text-purple-600 transition relative group">Simulator <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-purple-600 group-hover:w-full transition-all"></span></a></li>
+            </ul>
+
+            <div class="flex items-center space-x-4">
+                <button id="darkModeToggle" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+                    <i class="fas fa-moon text-xl"></i>
+                </button>
+                <button id="serverStatusBtn" class="hidden md:flex items-center space-x-2 px-4 py-2 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded-lg text-sm font-semibold">
+                    <div class="w-2 h-2 bg-green-500 rounded-full pulse"></div>
+                    <span>Connected</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-gradient pt-32 pb-20 px-4">
+        <div class="max-w-7xl mx-auto text-center text-white">
+            <div class="mb-8 inline-block">
+                <span class="bg-white/20 backdrop-blur-md px-6 py-2 rounded-full text-sm font-semibold border border-white/30">
+                    <i class="fas fa-star mr-2"></i>Advanced Simulator with Real-time Visualization
+                </span>
+            </div>
+            <h2 class="text-6xl font-black mb-6 leading-tight">Banker's Algorithm<br>Interactive Explorer</h2>
+            <p class="text-xl mb-10 text-gray-100 max-w-2xl mx-auto">Master deadlock avoidance with our comprehensive simulator. Visualize resource allocation, trace execution paths, and understand system safety in real-time.</p>
+            <div class="flex justify-center gap-4 flex-wrap">
+                <a href="#simulator" class="btn-primary text-white px-8 py-4 rounded-lg font-semibold flex items-center gap-2 hover:shadow-2xl">
+                    <i class="fas fa-play"></i> Try Interactive Simulator
+                </a>
+                <a href="#theory" class="bg-white text-purple-600 px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition flex items-center gap-2">
+                    <i class="fas fa-book"></i> Learn Theory
+                </a>
+            </div>
+            <div class="mt-12 grid md:grid-cols-3 gap-6 max-w-3xl mx-auto">
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-lg px-6 py-4">
+                    <div class="text-2xl font-bold">Up to 10</div>
+                    <div class="text-sm text-gray-100">Concurrent Processes</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-lg px-6 py-4">
+                    <div class="text-2xl font-bold">Multi-Resource</div>
+                    <div class="text-sm text-gray-100">Tracking & Analysis</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-lg px-6 py-4">
+                    <div class="text-2xl font-bold">Visual</div>
+                    <div class="text-sm text-gray-100">Graphs & Charts</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Theory Section -->
+    <section id="theory" class="py-20 px-4 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-5xl font-black text-gray-900 dark:text-white mb-4">Algorithm Theory</h2>
+                <p class="text-xl text-gray-600 dark:text-gray-400">Deep dive into the Banker's Algorithm mechanics</p>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid md:grid-cols-4 gap-6 mb-16">
+                <div class="stat-card rounded-xl p-6">
+                    <div class="text-3xl font-bold text-purple-600 mb-2">1974</div>
+                    <div class="text-gray-700 dark:text-gray-300">Year Introduced</div>
+                    <div class="text-xs text-gray-500 mt-2">by Edsger Dijkstra</div>
+                </div>
+                <div class="stat-card rounded-xl p-6">
+                    <div class="text-3xl font-bold text-purple-600 mb-2">O(n²m)</div>
+                    <div class="text-gray-700 dark:text-gray-300">Time Complexity</div>
+                    <div class="text-xs text-gray-500 mt-2">for m checks</div>
+                </div>
+                <div class="stat-card rounded-xl p-6">
+                    <div class="text-3xl font-bold text-purple-600 mb-2">100%</div>
+                    <div class="text-gray-700 dark:text-gray-300">Deadlock Free</div>
+                    <div class="text-xs text-gray-500 mt-2">if used correctly</div>
+                </div>
+                <div class="stat-card rounded-xl p-6">
+                    <div class="text-3xl font-bold text-purple-600 mb-2">Three</div>
+                    <div class="text-gray-700 dark:text-gray-300">Core Concepts</div>
+                    <div class="text-xs text-gray-500 mt-2">to understand</div>
+                </div>
+            </div>
+
+            <!-- Core Concepts -->
+            <div class="grid lg:grid-cols-3 gap-8 mb-16">
+                <div class="glass-effect rounded-2xl p-8 card-hover">
+                    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center text-white text-2xl mb-4">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Definition</h3>
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">A deadlock avoidance algorithm that checks if granting a resource request will leave the system in a safe state before allocation.</p>
+                    <div class="info-badge">
+                        <strong>Key Insight:</strong> Prevents deadlock proactively rather than detecting it.
+                    </div>
+                </div>
+
+                <div class="glass-effect rounded-2xl p-8 card-hover">
+                    <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center text-white text-2xl mb-4">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Safe State</h3>
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">A state where there exists at least one sequence of process execution that allows all processes to complete without causing deadlock.</p>
+                    <div class="info-badge">
+                        <strong>Goal:</strong> Always maintain a safe state.
+                    </div>
+                </div>
+
+                <div class="glass-effect rounded-2xl p-8 card-hover">
+                    <div class="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl flex items-center justify-center text-white text-2xl mb-4">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Unsafe State</h3>
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">A state where no safe sequence exists. The system cannot guarantee that all processes will complete without encountering deadlock.</p>
+                    <div class="info-badge">
+                        <strong>Action:</strong> Deny resource request.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Three Main Components -->
+            <div class="glass-effect rounded-2xl p-12 mb-16">
+                <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-8">Three Essential Matrices</h3>
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="border-l-4 border-blue-500 pl-6 py-4">
+                        <h4 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center">
+                            <i class="fas fa-layer-group text-blue-500 mr-3"></i>
+                            Allocation Matrix (A)
+                        </h4>
+                        <p class="text-gray-700 dark:text-gray-300 mb-3">Shows current resources allocated to each process.</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400"><strong>Example:</strong> A[i][j] = resources of type j held by process i</p>
+                    </div>
+                    <div class="border-l-4 border-green-500 pl-6 py-4">
+                        <h4 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center">
+                            <i class="fas fa-chart-bar text-green-500 mr-3"></i>
+                            Max Matrix (M)
+                        </h4>
+                        <p class="text-gray-700 dark:text-gray-300 mb-3">Shows maximum resources each process may need.</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400"><strong>Example:</strong> M[i][j] = max resources of type j needed by process i</p>
+                    </div>
+                    <div class="border-l-4 border-orange-500 pl-6 py-4">
+                        <h4 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center">
+                            <i class="fas fa-cubes text-orange-500 mr-3"></i>
+                            Available Vector (V)
+                        </h4>
+                        <p class="text-gray-700 dark:text-gray-300 mb-3">Shows free resources available in the system.</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400"><strong>Example:</strong> V[j] = free resources of type j available</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Algorithm Steps -->
+            <div class="glass-effect rounded-2xl p-12">
+                <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-8">Algorithm Execution Steps</h3>
+                <div class="space-y-6">
+                    <div class="flex gap-6">
+                        <div class="flex-shrink-0">
+                            <div class="flex items-center justify-center h-12 w-12 rounded-md bg-purple-600 text-white font-bold">
+                                1
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Initialize Work & Finish Arrays</h4>
+                            <p class="text-gray-700 dark:text-gray-300">Work[] = Available[], Finish[] = all false</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-6">
+                        <div class="flex-shrink-0">
+                            <div class="flex items-center justify-center h-12 w-12 rounded-md bg-purple-600 text-white font-bold">
+                                2
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Find Unfinished Process with Satisfiable Need</h4>
+                            <p class="text-gray-700 dark:text-gray-300">For each process i: if Finish[i] = false AND Need[i] ≤ Work, proceed to step 3</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-6">
+                        <div class="flex-shrink-0">
+                            <div class="flex items-center justify-center h-12 w-12 rounded-md bg-purple-600 text-white font-bold">
+                                3
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Simulate Resource Release</h4>
+                            <p class="text-gray-700 dark:text-gray-300">Work = Work + Allocation[i], Finish[i] = true, add i to safe sequence</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-6">
+                        <div class="flex-shrink-0">
+                            <div class="flex items-center justify-center h-12 w-12 rounded-md bg-purple-600 text-white font-bold">
+                                4
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Check Completion</h4>
+                            <p class="text-gray-700 dark:text-gray-300">If all processes are finished → SAFE. Otherwise, go to step 2. If no process found → UNSAFE</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-5xl font-black text-gray-900 dark:text-white mb-4">Powerful Features</h2>
+                <p class="text-xl text-gray-600 dark:text-gray-400">Everything you need to master the Banker's Algorithm</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="feature-card text-white rounded-2xl p-8 relative">
+                    <div class="relative z-10">
+                        <div class="text-4xl mb-4"><i class="fas fa-shield-alt"></i></div>
+                        <h3 class="text-2xl font-bold mb-3">Safety Analysis</h3>
+                        <p>Comprehensive safety check with detailed execution logs and step-by-step process tracking.</p>
+                    </div>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card text-white rounded-2xl p-8 relative" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="relative z-10">
+                        <div class="text-4xl mb-4"><i class="fas fa-chart-bar"></i></div>
+                        <h3 class="text-2xl font-bold mb-3">Visual Analytics</h3>
+                        <p>Interactive charts and graphs showing resource distribution and process demands.</p>
+                    </div>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card text-white rounded-2xl p-8 relative" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="relative z-10">
+                        <div class="text-4xl mb-4"><i class="fas fa-keyboard"></i></div>
+                        <h3 class="text-2xl font-bold mb-3">Real-time Input</h3>
+                        <p>Dynamically configure processes, resources, and matrices with instant validation.</p>
+                    </div>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card text-white rounded-2xl p-8 relative" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <div class="relative z-10">
+                        <div class="text-4xl mb-4"><i class="fas fa-database"></i></div>
+                        <h3 class="text-2xl font-bold mb-3">Matrix Management</h3>
+                        <p>Handle allocation, max, and available matrices with advanced calculations.</p>
+                    </div>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="feature-card text-white rounded-2xl p-8 relative" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                    <div class="relative z-10">
+                        <div class="text-4xl mb-4"><i class="fas fa-play-circle"></i></div>
+                        <h3 class="text-2xl font-bold mb-3">Execution Tracking</h3>
+                        <p>Follow each step of process execution with complete audit trail and state changes.</p>
+                    </div>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="feature-card text-white rounded-2xl p-8 relative" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                    <div class="relative z-10">
+                        <div class="text-4xl mb-4"><i class="fas fa-mobile-alt"></i></div>
+                        <h3 class="text-2xl font-bold mb-3">Responsive Design</h3>
+                        <p>Seamless experience on desktop, tablet, and mobile devices with adaptive layouts.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simulator Section -->
+    <section id="simulator" class="py-16 px-4">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-white text-center mb-12">Interactive Simulator</h2>
+
+            <!-- Input Configuration -->
+            <div class="glass-effect rounded-xl p-8 mb-8 card-hover">
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                    <i class="fas fa-cog mr-3 text-purple-600"></i>
+                    System Configuration
+                </h3>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <!-- Number of Processes -->
+                    <div>
+                        <label class="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                            Number of Processes (n)
+                            <span class="tooltip ml-2">
+                                <i class="fas fa-info-circle text-blue-500"></i>
+                                <span class="tooltiptext">Enter the total number of processes in the system (1-10)</span>
+                            </span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="numProcesses" 
+                            min="1" 
+                            max="10" 
+                            value="3" 
+                            class="w-full input-field px-4 py-3 rounded-lg bg-white dark:bg-gray-800 dark:text-white"
+                        >
+                    </div>
+
+                    <!-- Number of Resources -->
+                    <div>
+                        <label class="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                            Number of Resources (m)
+                            <span class="tooltip ml-2">
+                                <i class="fas fa-info-circle text-blue-500"></i>
+                                <span class="tooltiptext">Enter the total number of resource types (1-5)</span>
+                            </span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="numResources" 
+                            min="1" 
+                            max="5" 
+                            value="3" 
+                            class="w-full input-field px-4 py-3 rounded-lg bg-white dark:bg-gray-800 dark:text-white"
+                        >
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <button 
+                    id="generateBtn" 
+                    class="btn-primary text-white px-8 py-3 rounded-lg font-semibold w-full md:w-auto flex items-center justify-center"
+                >
+                    <i class="fas fa-magic mr-2"></i>
+                    Generate Input Forms
+                </button>
+            </div>
+
+            <!-- Dynamic Input Forms -->
+            <div id="inputFormsContainer" class="space-y-8">
+                <!-- Allocation Matrix -->
+                <div class="glass-effect rounded-xl p-8 card-hover">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                        <i class="fas fa-table mr-3 text-blue-500"></i>
+                        Allocation Matrix (Current Resource Allocation)
+                    </h3>
+                    <div id="allocationMatrixContainer" class="space-y-4">
+                        <p class="text-gray-600 dark:text-gray-400">Click "Generate Input Forms" to create matrices</p>
+                    </div>
+                </div>
+
+                <!-- Max Matrix -->
+                <div class="glass-effect rounded-xl p-8 card-hover">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                        <i class="fas fa-chart-bar mr-3 text-green-500"></i>
+                        Max Matrix (Maximum Resource Demand)
+                    </h3>
+                    <div id="maxMatrixContainer" class="space-y-4">
+                        <p class="text-gray-600 dark:text-gray-400">Click "Generate Input Forms" to create matrices</p>
+                    </div>
+                </div>
+
+                <!-- Available Resources -->
+                <div class="glass-effect rounded-xl p-8 card-hover">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                        <i class="fas fa-layer-group mr-3 text-orange-500"></i>
+                        Available Resources
+                    </h3>
+                    <div id="availableContainer" class="space-y-4">
+                        <p class="text-gray-600 dark:text-gray-400">Click "Generate Input Forms" to create input fields</p>
+                    </div>
+                </div>
+
+                <!-- Check Safety Button -->
+                <div class="flex gap-4">
+                    <button 
+                        id="checkSafetyBtn" 
+                        class="btn-primary text-white px-8 py-3 rounded-lg font-semibold flex items-center justify-center flex-1 lg:flex-none"
+                        disabled
+                    >
+                        <i class="fas fa-shield-alt mr-2"></i>
+                        Check Safety
+                    </button>
+                    <button 
+                        id="resetBtn" 
+                        class="bg-gray-500 hover:bg-gray-600 text-white px-8 py-3 rounded-lg font-semibold transition flex items-center justify-center"
+                    >
+                        <i class="fas fa-redo mr-2"></i>
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Display -->
+            <div id="resultsContainer" class="mt-12 hidden">
+                <!-- Result Status -->
+                <div id="resultStatus" class="rounded-xl p-8 mb-8 text-white text-center">
+                    <!-- Filled by JavaScript -->
+                </div>
+
+                <!-- Display Tables -->
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Need Matrix Display -->
+                    <div class="glass-effect rounded-xl p-8">
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-calculator mr-2 text-purple-600"></i>
+                            Need Matrix (Max - Allocation)
+                        </h3>
+                        <div id="needMatrixDisplay" class="overflow-x-auto">
+                            <!-- Filled by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Available Resources Display -->
+                    <div class="glass-effect rounded-xl p-8">
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-cube mr-2 text-orange-600"></i>
+                            Available Resources During Execution
+                        </h3>
+                        <div id="availableDisplay" class="overflow-x-auto">
+                            <!-- Filled by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+            <!-- Results Display -->
+            <div id="resultsContainer" class="mt-12 hidden">
+                <!-- Result Status -->
+                <div id="resultStatus" class="rounded-xl p-8 mb-8 text-white text-center">
+                    <!-- Filled by JavaScript -->
+                </div>
+
+                <!-- Execution Log -->
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div class="glass-effect rounded-xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                            <i class="fas fa-list-ol mr-3 text-purple-600"></i>
+                            Execution Log
+                        </h3>
+                        <div id="executionLogDisplay" class="max-h-96 overflow-y-auto space-y-3">
+                            <!-- Filled by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Safe Sequence -->
+                    <div id="safeSequenceContainer" class="glass-effect rounded-xl p-8 hidden">
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                            <i class="fas fa-arrow-right mr-3 text-green-600"></i>
+                            Safe Process Sequence
+                        </h3>
+                        <div id="safeSequenceDisplay" class="flex flex-wrap gap-3">
+                            <!-- Filled by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid lg:grid-cols-2 gap-8 mt-8">
+                    <!-- Resource Utilization Chart -->
+                    <div class="glass-effect rounded-xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-chart-pie mr-3 text-blue-600"></i>
+                            Resource Distribution
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="resourceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Process Resource Demand -->
+                    <div class="glass-effect rounded-xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-chart-bar mr-3 text-green-600"></i>
+                            Process Resource Demands
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="demandChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Available Resources History -->
+                <div class="glass-effect rounded-xl p-8 mt-8">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <i class="fas fa-history mr-3 text-orange-600"></i>
+                        Available Resources During Execution
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <div id="availableDisplay">
+                            <!-- Filled by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Display Tables -->
+                <div class="grid lg:grid-cols-2 gap-8 mt-8">
+                    <!-- Need Matrix Display -->
+                    <div class="glass-effect rounded-xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-calculator mr-3 text-purple-600"></i>
+                            Need Matrix (Max - Allocation)
+                        </h3>
+                        <div id="needMatrixDisplay" class="overflow-x-auto">
+                            <!-- Filled by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Allocation Matrix Display -->
+                    <div class="glass-effect rounded-xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-cubes mr-3 text-blue-600"></i>
+                            Current Allocation Matrix
+                        </h3>
+                        <div id="allocationMatrixDisplay" class="overflow-x-auto">
+                            <!-- Filled by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 px-4">
+        <div class="max-w-4xl mx-auto glass-effect rounded-xl p-8">
+            <h2 class="text-4xl font-bold text-center text-gray-900 dark:text-white mb-8">Get In Touch</h2>
+            
+            <div class="grid md:grid-cols-3 gap-8 text-center">
+                <div>
+                    <div class="icon-box bg-gradient-to-br from-purple-500 to-pink-500 text-white mx-auto mb-4">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-2">Email</h3>
+                    <p class="text-gray-700 dark:text-gray-300">info@bankers-algorithm.edu</p>
+                </div>
+
+                <div>
+                    <div class="icon-box bg-gradient-to-br from-blue-500 to-cyan-500 text-white mx-auto mb-4">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-2">Phone</h3>
+                    <p class="text-gray-700 dark:text-gray-300">+1 (555) 123-4567</p>
+                </div>
+
+                <div>
+                    <div class="icon-box bg-gradient-to-br from-green-500 to-emerald-500 text-white mx-auto mb-4">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-2">Location</h3>
+                    <p class="text-gray-700 dark:text-gray-300">University of Technology</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="glass-effect mt-16 py-8 px-4 border-t border-gray-300 dark:border-gray-700">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <h4 class="font-bold text-lg text-gray-900 dark:text-white mb-4">About</h4>
+                    <p class="text-gray-700 dark:text-gray-300">An educational tool for learning deadlock avoidance algorithms.</p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-lg text-gray-900 dark:text-white mb-4">Resources</h4>
+                    <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+                        <li><a href="#" class="hover:text-purple-600 transition">Documentation</a></li>
+                        <li><a href="#" class="hover:text-purple-600 transition">Research Papers</a></li>
+                        <li><a href="#" class="hover:text-purple-600 transition">Source Code</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-lg text-gray-900 dark:text-white mb-4">Follow Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-700 dark:text-gray-300 hover:text-purple-600 transition"><i class="fab fa-github text-xl"></i></a>
+                        <a href="#" class="text-gray-700 dark:text-gray-300 hover:text-purple-600 transition"><i class="fab fa-linkedin text-xl"></i></a>
+                        <a href="#" class="text-gray-700 dark:text-gray-300 hover:text-purple-600 transition"><i class="fab fa-twitter text-xl"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-300 dark:border-gray-700 pt-8 text-center text-gray-700 dark:text-gray-300">
+                <p>&copy; 2026 Banker's Algorithm Simulator. All rights reserved. | Crafted with <i class="fas fa-heart text-red-500"></i> for learners</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // ================ GLOBAL VARIABLES ================
+        let resourceChart = null;
+        let demandChart = null;
+        let currentResults = null;
+
+        // ================ DARK MODE TOGGLE ================
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const htmlElement = document.documentElement;
+
+        darkModeToggle.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', htmlElement.classList.contains('dark'));
+            
+            // Re-render charts if they exist
+            if (resourceChart) {
+                setTimeout(() => {
+                    updateCharts(currentResults);
+                }, 100);
+            }
+        });
+
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            htmlElement.classList.add('dark');
+            document.body.classList.add('dark-mode');
+        }
+
+        // ================ SERVER STATUS ================
+        const serverStatusBtn = document.getElementById('serverStatusBtn');
+        
+        async function checkServerStatus() {
+            try {
+                const response = await fetch('/api/health');
+                if (response.ok) {
+                    serverStatusBtn.style.display = 'flex';
+                }
+            } catch (error) {
+                serverStatusBtn.style.display = 'none';
+            }
+        }
+
+        // Check server status on page load
+        checkServerStatus();
+        setInterval(checkServerStatus, 5000);
+
+        // ================ UI LOGIC ================
+        const generateBtn = document.getElementById('generateBtn');
+        const checkSafetyBtn = document.getElementById('checkSafetyBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const numProcessesInput = document.getElementById('numProcesses');
+        const numResourcesInput = document.getElementById('numResources');
+
+        let allocationData = null;
+        let maxData = null;
+        let availableData = null;
+
+        // Generate Input Forms
+        generateBtn.addEventListener('click', () => {
+            const n = parseInt(numProcessesInput.value);
+            const m = parseInt(numResourcesInput.value);
+
+            if (isNaN(n) || isNaN(m) || n < 1 || n > 10 || m < 1 || m > 5) {
+                showError('Please enter valid numbers: 1-10 processes, 1-5 resources');
+                return;
+            }
+
+            // Initialize default data
+            allocationData = Array(n).fill(null).map(() => Array(m).fill(0));
+            maxData = Array(n).fill(null).map(() => Array(m).fill(5));
+            availableData = Array(m).fill(5);
+
+            // Generate Allocation Matrix inputs
+            const allocationHTML = `
+                <table class="w-full">
+                    <thead>
+                        <tr class="bg-purple-100 dark:bg-purple-900">
+                            <th class="border border-gray-300 dark:border-gray-600 px-4 py-2">Process</th>
+                            ${Array(m).fill(null).map((_, j) => `
+                                <th class="border border-gray-300 dark:border-gray-600 px-4 py-2">R${j}</th>
+                            `).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${Array(n).fill(null).map((_, i) => `
+                            <tr>
+                                <td class="border border-gray-300 dark:border-gray-600 px-4 py-2 font-bold bg-gray-50 dark:bg-gray-800">P${i}</td>
+                                ${Array(m).fill(null).map((_, j) => `
+                                    <td class="border border-gray-300 dark:border-gray-600 px-4 py-2 text-center">
+                                        <input 
+                                            type="number" 
+                                            id="alloc_${i}_${j}" 
+                                            min="0" 
+                                            max="10" 
+                                            value="0" 
+                                            class="w-full matrix-cell"
+                                        >
+                                    </td>
+                                `).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('allocationMatrixContainer').innerHTML = allocationHTML;
+
+            // Generate Max Matrix inputs
+            const maxHTML = `
+                <table class="w-full">
+                    <thead>
+                        <tr class="bg-purple-100 dark:bg-purple-900">
+                            <th class="border border-gray-300 dark:border-gray-600 px-4 py-2">Process</th>
+                            ${Array(m).fill(null).map((_, j) => `
+                                <th class="border border-gray-300 dark:border-gray-600 px-4 py-2">R${j}</th>
+                            `).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${Array(n).fill(null).map((_, i) => `
+                            <tr>
+                                <td class="border border-gray-300 dark:border-gray-600 px-4 py-2 font-bold bg-gray-50 dark:bg-gray-800">P${i}</td>
+                                ${Array(m).fill(null).map((_, j) => `
+                                    <td class="border border-gray-300 dark:border-gray-600 px-4 py-2 text-center">
+                                        <input 
+                                            type="number" 
+                                            id="max_${i}_${j}" 
+                                            min="0" 
+                                            max="10" 
+                                            value="5" 
+                                            class="w-full matrix-cell"
+                                        >
+                                    </td>
+                                `).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('maxMatrixContainer').innerHTML = maxHTML;
+
+            // Generate Available Resources inputs
+            const availableHTML = `
+                <div class="flex flex-wrap gap-6">
+                    ${Array(m).fill(null).map((_, j) => `
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Resource R${j}</label>
+                            <input 
+                                type="number" 
+                                id="avail_${j}" 
+                                min="0" 
+                                max="50" 
+                                value="5" 
+                                class="matrix-cell w-24 text-center"
+                            >
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('availableContainer').innerHTML = availableHTML;
+
+            checkSafetyBtn.disabled = false;
+        });
+
+        // Check Safety
+        checkSafetyBtn.addEventListener('click', async () => {
+            const n = parseInt(numProcessesInput.value);
+            const m = parseInt(numResourcesInput.value);
+
+            checkSafetyBtn.innerHTML = '<i class="fas fa-spinner loading-spinner mr-2"></i>Analyzing...';
+            checkSafetyBtn.disabled = true;
+
+            // Collect data from inputs
+            let allocation = [];
+            let max = [];
+            let available = [];
+
+            try {
+                // Collect Allocation
+                for (let i = 0; i < n; i++) {
+                    allocation[i] = [];
+                    for (let j = 0; j < m; j++) {
+                        const val = parseInt(document.getElementById(`alloc_${i}_${j}`).value);
+                        if (isNaN(val) || val < 0) throw new Error('Invalid allocation value');
+                        allocation[i][j] = val;
+                    }
+                }
+
+                // Collect Max
+                for (let i = 0; i < n; i++) {
+                    max[i] = [];
+                    for (let j = 0; j < m; j++) {
+                        const val = parseInt(document.getElementById(`max_${i}_${j}`).value);
+                        if (isNaN(val) || val < 0) throw new Error('Invalid max value');
+                        max[i][j] = val;
+                    }
+                }
+
+                // Collect Available
+                for (let j = 0; j < m; j++) {
+                    const val = parseInt(document.getElementById(`avail_${j}`).value);
+                    if (isNaN(val) || val < 0) throw new Error('Invalid available value');
+                    available[j] = val;
+                }
+
+                // Validate
+                for (let i = 0; i < n; i++) {
+                    for (let j = 0; j < m; j++) {
+                        if (allocation[i][j] > max[i][j]) {
+                            throw new Error(`P${i} allocation exceeds max for R${j}`);
+                        }
+                    }
+                }
+
+                // Call backend API
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ allocation, max, available })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Unknown error occurred');
+                }
+
+                const result = await response.json();
+                displayResults(result, allocation, max, available, n, m);
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                checkSafetyBtn.innerHTML = '<i class="fas fa-shield-alt mr-2"></i>Check Safety';
+                checkSafetyBtn.disabled = false;
+            }
+        });
+
+        // Reset
+        resetBtn.addEventListener('click', () => {
+            document.getElementById('resultsContainer').classList.add('hidden');
+            resourceChart?.destroy();
+            demandChart?.destroy();
+        });
+
+        function displayResults(result, allocation, max, available, n, m) {
+            currentResults = result;
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultStatus = document.getElementById('resultStatus');
+
+            // Result Status
+            if (result.isSafe) {
+                resultStatus.className = 'safe-result rounded-xl p-8 mb-8 text-white text-center';
+                resultStatus.innerHTML = `
+                    <div class="flex items-center justify-center gap-3 mb-3">
+                        <i class="fas fa-check-circle text-5xl"></i>
+                        <div>
+                            <h2 class="text-4xl font-bold">SAFE STATE</h2>
+                            <p class="text-lg mt-2">The system is in a safe state. All processes can complete without deadlock.</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                resultStatus.className = 'unsafe-result rounded-xl p-8 mb-8 text-white text-center';
+                resultStatus.innerHTML = `
+                    <div class="flex items-center justify-center gap-3 mb-3">
+                        <i class="fas fa-times-circle text-5xl"></i>
+                        <div>
+                            <h2 class="text-4xl font-bold">UNSAFE STATE</h2>
+                            <p class="text-lg mt-2">The system is in an unsafe state. There is a potential for deadlock.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Execution Log
+            const executionLog = result.executionLog || [];
+            const logHTML = executionLog.map((log, idx) => `
+                <div class="step-indicator ${log.deadlock ? 'deadlock' : ''}">
+                    <div class="flex-1">
+                        <div class="font-semibold text-gray-900 dark:text-white">
+                            Step ${log.step}: ${log.message}
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                            Work: [${log.work.join(', ')}]
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('executionLogDisplay').innerHTML = logHTML;
+
+            // Need Matrix
+            const needHTML = generateTableHTML(result.need, n, m, 'P', 'R');
+            document.getElementById('needMatrixDisplay').innerHTML = needHTML;
+
+            // Allocation Matrix Display
+            const allocHTML = generateTableHTML(allocation, n, m, 'P', 'R');
+            document.getElementById('allocationMatrixDisplay').innerHTML = allocHTML;
+
+            // Available Resources History
+            const availableHTML = `
+                <table class="w-full border-collapse">
+                    <thead>
+                        <tr class="bg-purple-100 dark:bg-purple-900">
+                            <th class="border border-gray-300 dark:border-gray-600 px-4 py-2">Step</th>
+                            ${Array(m).fill(null).map((_, j) => `
+                                <th class="border border-gray-300 dark:border-gray-600 px-4 py-2">R${j}</th>
+                            `).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${result.availableHistory.map((avail) => `
+                            <tr class="hover:bg-gray-100 dark:hover:bg-gray-700">
+                                <td class="border border-gray-300 dark:border-gray-600 px-4 py-2 font-semibold">${avail.label}</td>
+                                ${avail.values.map(val => `
+                                    <td class="border border-gray-300 dark:border-gray-600 px-4 py-2 text-center font-semibold">${val}</td>
+                                `).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('availableDisplay').innerHTML = availableHTML;
+
+            // Safe Sequence
+            if (result.isSafe) {
+                const sequenceHTML = result.sequence.map((processId, idx) => `
+                    <div class="flex items-center">
+                        <span class="process-badge">${processId === 'P' + processId ? processId : 'P' + processId}</span>
+                        ${idx < result.sequence.length - 1 ? '<i class="fas fa-arrow-right mx-3 text-2xl text-gray-400"></i>' : ''}
+                    </div>
+                `).join('');
+                
+                document.getElementById('safeSequenceDisplay').innerHTML = sequenceHTML;
+                document.getElementById('safeSequenceContainer').classList.remove('hidden');
+            } else {
+                document.getElementById('safeSequenceContainer').classList.add('hidden');
+            }
+
+            // Update Charts
+            updateCharts(result);
+
+            resultsContainer.classList.remove('hidden');
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateCharts(result) {
+            const chartCanvas = document.getElementById('resourceChart');
+            const demandCanvas = document.getElementById('demandChart');
+
+            // Destroy existing charts
+            if (resourceChart) resourceChart.destroy();
+            if (demandChart) demandChart.destroy();
+
+            const isDark = document.body.classList.contains('dark-mode');
+            const textColor = isDark ? '#e2e8f0' : '#333333';
+            const gridColor = isDark ? '#4a5568' : '#e5e7eb';
+
+            // Resource Utilization Chart
+            const utilData = result.resourceUtilization;
+            const resourceCtx = chartCanvas.getContext('2d');
+            resourceChart = new Chart(resourceCtx, {
+                type: 'bar',
+                data: {
+                    labels: Array.from({length: result.resourceUtilization.totalResources.length}, (_, i) => `R${i}`),
+                    datasets: [
+                        {
+                            label: 'Available',
+                            data: result.resourceUtilization.utilizedResources,
+                            backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                            borderColor: 'rgba(102, 126, 234, 1)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Allocated',
+                            data: result.resourceUtilization.totalResources.map((total, idx) => total - result.resourceUtilization.utilizedResources[idx]),
+                            backgroundColor: 'rgba(240, 147, 251, 0.8)',
+                            borderColor: 'rgba(240, 147, 251, 1)',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            stacked: true,
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        },
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        }
+                    }
+                }
+            });
+
+            // Process Demand Chart
+            const processData = result.processResourceDemand;
+            const demandCtx = demandCanvas.getContext('2d');
+            demandChart = new Chart(demandCtx, {
+                type: 'bar',
+                data: {
+                    labels: processData.map(p => p.process),
+                    datasets: [
+                        {
+                            label: 'Allocated',
+                            data: processData.map(p => p.allocated),
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Need',
+                            data: processData.map(p => p.needed),
+                            backgroundColor: 'rgba(245, 158, 11, 0.8)',
+                            borderColor: 'rgba(245, 158, 11, 1)',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        },
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateTableHTML(matrix, n, m, rowLabel, colLabel) {
+            return `
+                <table class="w-full border-collapse">
+                    <thead>
+                        <tr class="bg-purple-100 dark:bg-purple-900">
+                            <th class="border border-gray-300 dark:border-gray-600 px-4 py-2"></th>
+                            ${Array(m).fill(null).map((_, j) => `
+                                <th class="border border-gray-300 dark:border-gray-600 px-4 py-2">${colLabel}${j}</th>
+                            `).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${Array(n).fill(null).map((_, i) => `
+                            <tr class="hover:bg-purple-50 dark:hover:bg-purple-900">
+                                <td class="border border-gray-300 dark:border-gray-600 px-4 py-2 font-semibold bg-gray-50 dark:bg-gray-800">${rowLabel}${i}</td>
+                                ${Array(m).fill(null).map((_, j) => `
+                                    <td class="border border-gray-300 dark:border-gray-600 px-4 py-2 text-center font-semibold">${matrix[i][j]}</td>
+                                `).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function showError(message) {
+            const resultStatus = document.getElementById('resultStatus');
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            resultStatus.className = 'bg-red-100 border-l-4 border-red-500 text-red-700 p-6 rounded-lg';
+            resultStatus.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-exclamation-circle text-3xl"></i>
+                    <div>
+                        <h2 class="text-2xl font-bold">Error</h2>
+                        <p class="text-lg mt-1">${message}</p>
+                    </div>
+                </div>
+            `;
+            
+            resultsContainer.classList.remove('hidden');
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize
+        generateBtn.click();
+    </script>
+</body>
+</html>
